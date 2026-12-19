@@ -78,7 +78,7 @@ function showResults(){
  $('statTotal').textContent=total; $('statAttempted').textContent=attempted; $('statUnanswered').textContent=unanswered; $('statTime').textContent=formatTime(seconds);
  $('resultDate').textContent=`Submitted on ${submittedAt.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · Time taken ${formatTime(seconds)}`;
  if(keyed===total){
-  let correct=0; state.forEach((q,i)=>{
+  let correct=0;let unattempted=0;let incorrect=0; state.forEach((q,i)=>{
         if (!hasAnswer(q)) {
             unattempted++;
         }
