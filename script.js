@@ -9,11 +9,17 @@ const sources = [
 ];
 // PDF pages 17, 18 and 21 are numerical-answer questions; the rest are MCQs.
 const numericalPages = new Set([17,18,21]);
+// Add the correct option/number for each question here when you have a verified answer key.
+// Example: const answerKey = {1:'B', 2:'A', 17:'42'};
+const answerKey = {};
 const state = Array.from({length:total},()=>({answer:null,locked:false,visited:false}));
-let current=0, submitted=false, seconds=0;
+let current=0, submitted=false, seconds=0, submittedAt=null;
 const $=id=>document.getElementById(id);
 const img=$('questionImage'), mcq=$('mcqOptions'), numeric=$('numericWrap');
 const options=[...document.querySelectorAll('.option')];
+const hasAnswer = q => q.answer !== null && String(q.answer).trim() !== '';
+const formatTime = value => `${String(Math.floor(value/60)).padStart(2,'0')}:${String(value%60).padStart(2,'0')}`;
+
 function render(){
  const q=state[current], page=current+1, [exam,date]=sources[current].split('|');
  $('questionNumber').textContent=page; $('examTag').textContent=exam; $('dateMeta').textContent=date; $('pageMeta').textContent=`PDF page ${page}`;
@@ -22,35 +28,74 @@ function render(){
  $('numericAnswer').value=isNum&&q.answer!==null?q.answer:'';
  options.forEach(btn=>{btn.classList.toggle('selected',q.answer===btn.dataset.value);btn.disabled=q.locked||submitted;});
  $('numericAnswer').disabled=q.locked||submitted;
- $('lockBtn').disabled=q.locked||submitted||q.answer===null||q.answer==='';
+ $('lockBtn').disabled=q.locked||submitted||!hasAnswer(q);
  $('lockBtn').textContent=q.locked?'✓ Answer Locked':'🔒 Lock Answer';
- $('lockState').textContent=q.locked?'Answer locked':q.answer!==null?'Selected · Not locked':'Not answered';
+ $('lockState').textContent=q.locked?'Answer locked':hasAnswer(q)?'Selected · Not locked':'Not answered';
  $('lockState').classList.toggle('locked',q.locked);
- $('prevBtn').disabled=current===0; $('nextBtn').textContent=current===total-1?(submitted?'Review summary':'Finish →'):'Next →';
+ $('answerHelp').textContent=submitted?'Your submitted response is shown below. Answers cannot be changed.':'Select an option, then lock it to save your response.';
+ $('prevBtn').disabled=current===0; $('nextBtn').textContent=current===total-1?'Finish →':'Next →';
  $('statusText').textContent=submitted?'TEST SUBMITTED · REVIEW MODE':'TEST IN PROGRESS';
- document.body.classList.toggle('review-mode',submitted);
  $('reviewNote').classList.toggle('hidden',!submitted);
- if(submitted){$('reviewNote').textContent=q.answer===null?'No answer was marked for this question.':`Your marked answer: ${q.answer}. This response was ${q.locked?'locked before submission':'saved at submission'}.`;}
+ if(submitted){$('reviewNote').textContent=hasAnswer(q)?`Your marked answer: ${q.answer}. This response is read-only.`:'No answer was marked for this question.';}
  q.visited=true; updatePalette();
 }
 function updatePalette(){
- const locked=state.filter(x=>x.locked||submitted&&x.answer!==null).length;
- $('answeredCount').textContent=locked;
- const attempted=state.filter(x=>x.answer!==null&&x.answer!=='').length;
- const pct=Math.round(attempted/total*100); $('progressText').textContent=`${pct}%`; $('progressBar').style.width=pct+'%';
+ const attempted=state.filter(hasAnswer).length;
+ $('answeredCount').textContent=attempted;
+ $('progressText').textContent=`${Math.round(attempted/total*100)}%`;
+ $('progressBar').style.width=`${attempted/total*100}%`;
  $('paletteGrid').innerHTML='';
- state.forEach((q,i)=>{const b=document.createElement('button');b.className='palette-item'+(i===current?' current':'')+(q.locked||submitted&&q.answer!==null?' answered':'');b.textContent=i+1;b.title=`Question ${i+1}${q.answer!==null?` · Answer ${q.answer}`:''}`;b.onclick=()=>go(i);$('paletteGrid').appendChild(b)});
- $('mobilePalette').textContent=`${locked} answers locked · ${total-attempted} unanswered`;
+ state.forEach((q,i)=>{
+  const b=document.createElement('button');
+  b.className='palette-item'+(i===current?' current':'')+(hasAnswer(q)?' answered':'');
+  b.textContent=i+1; b.title=`Question ${i+1}${hasAnswer(q)?` · Answer ${q.answer}`:' · Unanswered'}`;
+  b.onclick=()=>go(i); $('paletteGrid').appendChild(b);
+ });
+ $('mobilePalette').textContent=`${attempted} answered · ${total-attempted} unanswered`;
 }
 function go(i){current=Math.max(0,Math.min(total-1,i));render();window.scrollTo({top:0,behavior:'smooth'});}
-options.forEach(btn=>btn.addEventListener('click',()=>{if(submitted||state[current].locked)return;state[current].answer=btn.dataset.value;render()}));
-$('numericAnswer').addEventListener('input',e=>{if(!submitted&&!state[current].locked){state[current].answer=e.target.value.trim()||null;$('lockBtn').disabled=!state[current].answer; $('lockState').textContent=state[current].answer?'Selected · Not locked':'Not answered';}});
-$('lockBtn').onclick=()=>{if(state[current].answer===null||state[current].answer==='')return;state[current].locked=true;render()};
-$('prevBtn').onclick=()=>go(current-1);$('nextBtn').onclick=()=>{if(current<total-1)go(current+1);else if(submitted)showSummary();else openSubmit()};
-function openSubmit(){const n=state.filter(q=>q.answer!==null&&q.answer!=='').length;$('submitSummary').textContent=`You have marked ${n} of ${total} questions. ${total-n} questions are unanswered. After submission, your responses will be read-only.`;$('submitModal').classList.remove('hidden')}
-$('submitBtn').onclick=openSubmit;$('cancelSubmit').onclick=()=>$('submitModal').classList.add('hidden');
-$('confirmSubmit').onclick=()=>{$('submitModal').classList.add('hidden');submitted=true;state.forEach(q=>{if(q.answer!==null)q.locked=true});render();$('submitBtn').textContent='Submitted';$('submitBtn').disabled=true;showSummary()};
-function showSummary(){const marked=state.filter(q=>q.answer!==null&&q.answer!=='').length;const locked=state.filter(q=>q.locked).length;alert(`Test submitted!\n\nQuestions: ${total}\nMarked: ${marked}\nUnanswered: ${total-marked}\nLocked: ${locked}\n\nUse the question palette to review the answers you marked.`)}
+options.forEach(btn=>btn.addEventListener('click',()=>{if(submitted||state[current].locked)return;state[current].answer=btn.dataset.value;render();}));
+$('numericAnswer').addEventListener('input',e=>{if(!submitted&&!state[current].locked){state[current].answer=e.target.value.trim()||null;$('lockBtn').disabled=!hasAnswer(state[current]);$('lockState').textContent=hasAnswer(state[current])?'Selected · Not locked':'Not answered';}});
+$('lockBtn').onclick=()=>{if(!hasAnswer(state[current]))return;state[current].locked=true;render();};
+$('prevBtn').onclick=()=>go(current-1);
+$('nextBtn').onclick=()=>{if(current<total-1)go(current+1);else if(!submitted)openSubmit();};
+function openSubmit(){const n=state.filter(hasAnswer).length;$('submitSummary').textContent=`You have answered ${n} of ${total} questions. ${total-n} questions are unanswered. After submission, your responses will become read-only and your result summary will appear.`;$('submitModal').classList.remove('hidden');}
+$('submitBtn').onclick=()=>{if(!submitted)openSubmit();};
+$('cancelSubmit').onclick=()=>$('submitModal').classList.add('hidden');
+$('confirmSubmit').onclick=()=>{
+ $('submitModal').classList.add('hidden'); submitted=true; submittedAt=new Date();
+ state.forEach(q=>{if(hasAnswer(q))q.locked=true;});
+ $('submitBtn').textContent='Submitted';$('submitBtn').disabled=true;
+ render(); showResults();
+};
+function showResults(){
+ const attempted=state.filter(hasAnswer).length, unanswered=total-attempted;
+ const keyed=state.reduce((n,q,i)=>n+(Object.prototype.hasOwnProperty.call(answerKey,i+1)?1:0),0);
+ $('statTotal').textContent=total; $('statAttempted').textContent=attempted; $('statUnanswered').textContent=unanswered; $('statTime').textContent=formatTime(seconds);
+ $('resultDate').textContent=`Submitted on ${submittedAt.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · Time taken ${formatTime(seconds)}`;
+ if(keyed===total){
+  let correct=0; state.forEach((q,i)=>{if(hasAnswer(q)&&String(q.answer).trim().toUpperCase()===String(answerKey[i+1]).trim().toUpperCase())correct++;});
+  $('scoreNotice').innerHTML=`<strong>Score: ${correct} / ${total}</strong><span>Correct answers are evaluated using the configured answer key. ${attempted-correct} attempted answers were incorrect or unmatched.</span>`;
+ } else {
+  $('scoreNotice').innerHTML='<strong>Score not available yet</strong><span>The uploaded PDF contains questions and options, but no answer key. Your attempt statistics and marked responses are shown below. Add a verified answer key in script.js to enable scoring.</span>';
+ }
+ const list=$('resultList'); list.innerHTML='';
+ state.forEach((q,i)=>{
+  const page=i+1, [exam,date]=sources[i].split('|');
+  const row=document.createElement('article'); row.className='result-row';
+  const left=document.createElement('div'); left.className='result-qnum'; left.textContent=`Q${page}`;
+  const info=document.createElement('div'); info.className='result-info';
+  const title=document.createElement('strong'); title.textContent=`${exam} · ${date}`;
+  const answer=document.createElement('p'); answer.textContent=hasAnswer(q)?`Your answer: ${q.answer}`:'Your answer: Not attempted';
+  const status=document.createElement('span'); status.className='answer-status '+(hasAnswer(q)?'done':'blank'); status.textContent=hasAnswer(q)?(q.locked?'Locked':'Saved'):'Unanswered';
+  info.append(title,answer,status);
+  const review=document.createElement('button'); review.className='btn btn-light'; review.textContent='View question'; review.onclick=()=>{ $('resultsPage').classList.add('hidden');$('testLayout').classList.remove('hidden');go(i); };
+  row.append(left,info,review); list.appendChild(row);
+ });
+ $('testLayout').classList.add('hidden'); $('resultsPage').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'});
+}
+function backToReview(){$('resultsPage').classList.add('hidden');$('testLayout').classList.remove('hidden');go(current);}
+$('backToTest').onclick=backToReview; $('backToTestBottom').onclick=backToReview;
 $('paletteToggle').onclick=()=>$('sidebar').classList.toggle('open');$('closePalette').onclick=()=>$('sidebar').classList.remove('open');
-setInterval(()=>{if(!submitted){seconds++;const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('timer').textContent=`${m}:${s}`}},1000);
+setInterval(()=>{if(!submitted){seconds++;$('timer').textContent=formatTime(seconds);}},1000);
 render();
