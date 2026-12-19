@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Practice Test</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">A</span><span>Practice Test</span></div>
+    <div class="top-meta"><span class="live-dot"></span><span id="statusText">TEST IN PROGRESS</span><span class="divider"></span><span id="timer">00:00</span></div>
+    <button class="icon-btn" id="paletteToggle" aria-label="Question palette">☷</button>
+  </header>
+
+  <main class="layout">
+    <section class="test-area">
+      <div class="test-heading">
+        <div><p class="eyebrow">COMEDK / JEE PRACTICE</p><h1>Question <span id="questionNumber">1</span> <small>/ 25</small></h1></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Progress</span><b id="progressText">0%</b></div><div class="progress-track"><div id="progressBar"></div></div></div>
+      </div>
+
+      <article class="question-card">
+        <div class="question-meta"><span class="tag" id="examTag">COMEDK 2026</span><span class="date-meta" id="dateMeta">9 May · Shift 2</span><span class="page-meta" id="pageMeta">PDF page 1</span></div>
+        <div class="question-image-wrap"><img id="questionImage" src="assets/q-01.jpg" alt="Question from uploaded PDF" /></div>
+        <div class="answer-section">
+          <div class="answer-heading"><div><h2>Your answer</h2><p>Select an option, then lock it to save your response.</p></div><span id="lockState" class="state-pill">Not answered</span></div>
+          <div id="mcqOptions" class="options-grid">
+            <button class="option" data-value="A"><span>A</span><b>Option A</b></button>
+            <button class="option" data-value="B"><span>B</span><b>Option B</b></button>
+            <button class="option" data-value="C"><span>C</span><b>Option C</b></button>
+            <button class="option" data-value="D"><span>D</span><b>Option D</b></button>
+          </div>
+          <div id="numericWrap" class="numeric-wrap hidden"><label for="numericAnswer">Enter your numerical answer</label><input id="numericAnswer" type="text" inputmode="decimal" placeholder="Type your answer" /></div>
+          <div id="reviewNote" class="review-note hidden"></div>
+        </div>
+      </article>
+
+      <div class="bottom-actions">
+        <button class="btn btn-light" id="prevBtn">← Previous</button>
+        <button class="btn btn-lock" id="lockBtn">🔒 Lock Answer</button>
+        <button class="btn btn-primary" id="nextBtn">Next →</button>
+      </div>
+      <div class="mobile-palette" id="mobilePalette"></div>
+    </section>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head"><div><h2>Question Palette</h2><p>Jump to any question</p></div><button id="closePalette" class="close-btn">×</button></div>
+      <div class="legend"><span><i class="legend-dot answered"></i>Locked</span><span><i class="legend-dot current"></i>Current</span><span><i class="legend-dot"></i>Not visited</span></div>
+      <div class="palette-grid" id="paletteGrid"></div>
+      <div class="sidebar-footer"><div class="answered-count"><strong id="answeredCount">0</strong><span>of 25 locked</span></div><button class="btn btn-submit" id="submitBtn">Submit Test</button></div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop hidden" id="submitModal"><div class="modal"><div class="modal-icon">✓</div><h2>Submit your test?</h2><p id="submitSummary">Your answers will be locked and the test will move to review mode.</p><div class="modal-actions"><button class="btn btn-light" id="cancelSubmit">Continue test</button><button class="btn btn-submit" id="confirmSubmit">Submit now</button></div></div></div>
+  <script src="script.js"></script>
+</body>
+</html>
