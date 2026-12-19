@@ -12,6 +12,10 @@ const numericalPages = new Set([16,17,20]);
 // Add the correct option/number for each question here when you have a verified answer key.
 // Example: const answerKey = {1:'B', 2:'A', 17:'42'};
 const answerKey = {1:'B', 2:'C', 3:'D', 4:'B', 5:'D', 6:'A', 7:'D', 8:'C', 9:'D', 10:'C', 11:'A', 12:'A', 13:'A', 14:'B',15:'A', 16:'24',17:'2', 18:'D', 19:'D', 20:'200', 21:'B',22:'B',23:'D', 24:'A',25:'B'};
+// JEE-style marking scheme
+const MARKS_CORRECT = 4;
+const MARKS_INCORRECT = -1;
+const MARKS_UNATTEMPTED = 0;
 const state = Array.from({length:total},()=>({answer:null,locked:false,visited:false}));
 let current=0, submitted=false, seconds=0, submittedAt=null;
 const $=id=>document.getElementById(id);
@@ -74,8 +78,31 @@ function showResults(){
  $('statTotal').textContent=total; $('statAttempted').textContent=attempted; $('statUnanswered').textContent=unanswered; $('statTime').textContent=formatTime(seconds);
  $('resultDate').textContent=`Submitted on ${submittedAt.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · Time taken ${formatTime(seconds)}`;
  if(keyed===total){
-  let correct=0; state.forEach((q,i)=>{if(hasAnswer(q)&&String(q.answer).trim().toUpperCase()===String(answerKey[i+1]).trim().toUpperCase())correct++;});
-  $('scoreNotice').innerHTML=`<strong>Score: ${correct} / ${total}</strong><span>Correct answers are evaluated using the configured answer key. ${attempted-correct} attempted answers were incorrect or unmatched.</span>`;
+  let correct=0; state.forEach((q,i)=>{
+        if (!hasAnswer(q)) {
+            unattempted++;
+        }
+        else if (
+            String(q.answer).trim().toUpperCase() ===
+            String(answerKey[i + 1]).trim().toUpperCase()
+        ) {
+            correct++;
+        }
+        else {
+            incorrect++;
+        }
+    });
+  const score =
+        (correct * MARKS_CORRECT) +
+        (incorrect * MARKS_INCORRECT);
+
+    const maximumMarks = total * MARKS_CORRECT;
+  $('scoreNotice').innerHTML=`<strong>Score: ${score} / ${maximumMarks}</strong>
+  <span>
+            Correct: ${correct} |
+            Incorrect: ${incorrect} |
+            Unattempted: ${unattempted}
+        </span>;
  } else {
   $('scoreNotice').innerHTML='<strong>Score not available yet</strong><span>The uploaded PDF contains questions and options, but no answer key. Your attempt statistics and marked responses are shown below. Add a verified answer key in script.js to enable scoring.</span>';
  }
