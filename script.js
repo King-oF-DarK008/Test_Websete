@@ -7,11 +7,11 @@ const sources = [
  'JEE Main 2026|28 January · Shift 1','JEE Main 2026|24 January · Shift 2','JEE Main 2026|24 January · Shift 2','JEE Main 2026|21 January · Shift 2',
  'JEE Main 2026|21 January · Shift 2','COMEDK 2026|9 May · Shift 2','COMEDK 2026|9 May · Shift 1','COMEDK 2026|9 May · Shift 1','COMEDK 2025|25 May · Shift'
 ];
-// PDF pages 17, 18 and 21 are numerical-answer questions; the rest are MCQs.
-const numericalPages = new Set([17,18,21]);
+// PDF pages 16, 17 and 20 are numerical-answer questions; the rest are MCQs.
+const numericalPages = new Set([16,17,20]);
 // Add the correct option/number for each question here when you have a verified answer key.
 // Example: const answerKey = {1:'B', 2:'A', 17:'42'};
-const answerKey = {};
+const answerKey = {1:'B', 2:'C', 3:'D', 4:'B', 5:'D', 6:'A', 7:'D', 8:'C', 9:'D', 10:'C', 11:'A', 12:'A', 13:'A', 14:'B',15:'A', 16:'24',17:'2', 18:'D', 19:'D', 20:'200', 21:'B',22:'B',23:'D', 24:'A',25:'B'};
 const state = Array.from({length:total},()=>({answer:null,locked:false,visited:false}));
 let current=0, submitted=false, seconds=0, submittedAt=null;
 const $=id=>document.getElementById(id);
