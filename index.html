@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#5b3cc4" />
   <title>A Practice Test</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -13,18 +14,18 @@
     <button class="icon-btn" id="paletteToggle" aria-label="Question palette">☷</button>
   </header>
 
-  <main class="layout">
+  <main class="layout" id="testLayout">
     <section class="test-area">
       <div class="test-heading">
         <div><p class="eyebrow">COMEDK / JEE PRACTICE</p><h1>Question <span id="questionNumber">1</span> <small>/ 25</small></h1></div>
-        <div class="progress-wrap"><div class="progress-label"><span>Progress</span><b id="progressText">0%</b></div><div class="progress-track"><div id="progressBar"></div></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Attempted</span><b id="progressText">0%</b></div><div class="progress-track"><div id="progressBar"></div></div></div>
       </div>
 
       <article class="question-card">
         <div class="question-meta"><span class="tag" id="examTag">COMEDK 2026</span><span class="date-meta" id="dateMeta">9 May · Shift 2</span><span class="page-meta" id="pageMeta">PDF page 1</span></div>
         <div class="question-image-wrap"><img id="questionImage" src="q-01.jpg" alt="Question from uploaded PDF" /></div>
         <div class="answer-section">
-          <div class="answer-heading"><div><h2>Your answer</h2><p>Select an option, then lock it to save your response.</p></div><span id="lockState" class="state-pill">Not answered</span></div>
+          <div class="answer-heading"><div><h2>Your answer</h2><p id="answerHelp">Select an option, then lock it to save your response.</p></div><span id="lockState" class="state-pill">Not answered</span></div>
           <div id="mcqOptions" class="options-grid">
             <button class="option" data-value="A"><span>A</span><b>Option A</b></button>
             <button class="option" data-value="B"><span>B</span><b>Option B</b></button>
@@ -46,11 +47,25 @@
 
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head"><div><h2>Question Palette</h2><p>Jump to any question</p></div><button id="closePalette" class="close-btn">×</button></div>
-      <div class="legend"><span><i class="legend-dot answered"></i>Locked</span><span><i class="legend-dot current"></i>Current</span><span><i class="legend-dot"></i>Not visited</span></div>
+      <div class="legend"><span><i class="legend-dot answered"></i>Answered</span><span><i class="legend-dot current"></i>Current</span><span><i class="legend-dot"></i>Unanswered</span></div>
       <div class="palette-grid" id="paletteGrid"></div>
-      <div class="sidebar-footer"><div class="answered-count"><strong id="answeredCount">0</strong><span>of 25 locked</span></div><button class="btn btn-submit" id="submitBtn">Submit Test</button></div>
+      <div class="sidebar-footer"><div class="answered-count"><strong id="answeredCount">0</strong><span>of 25 answered</span></div><button class="btn btn-submit" id="submitBtn">Submit Test</button></div>
     </aside>
   </main>
+
+  <section class="results-page hidden" id="resultsPage" aria-live="polite">
+    <div class="results-header"><div><p class="eyebrow">A PRACTICE TEST · PERFORMANCE REPORT</p><h1>Test submitted successfully!</h1><p class="results-subtitle" id="resultDate">Your attempt summary</p></div><div class="result-badge">✓ Submitted</div></div>
+    <div class="score-notice" id="scoreNotice"><strong>Score not available yet</strong><span>The uploaded PDF contains questions and options, but no answer key. Your attempt statistics and marked responses are shown below.</span></div>
+    <div class="result-stats">
+      <div class="stat-card"><span>Questions</span><strong id="statTotal">25</strong><small>Total in this test</small></div>
+      <div class="stat-card"><span>Attempted</span><strong id="statAttempted">0</strong><small>Answers selected</small></div>
+      <div class="stat-card"><span>Unanswered</span><strong id="statUnanswered">0</strong><small>Left blank</small></div>
+      <div class="stat-card"><span>Time taken</span><strong id="statTime">00:00</strong><small>Active test duration</small></div>
+    </div>
+    <div class="results-toolbar"><div><h2>Answer review</h2><p>See exactly what you marked for every question.</p></div><button class="btn btn-primary" id="backToTest">Review questions</button></div>
+    <div class="result-list" id="resultList"></div>
+    <div class="results-bottom"><button class="btn btn-light" id="backToTestBottom">← Back to question review</button><span>Your responses are read-only after submission.</span></div>
+  </section>
 
   <div class="modal-backdrop hidden" id="submitModal"><div class="modal"><div class="modal-icon">✓</div><h2>Submit your test?</h2><p id="submitSummary">Your answers will be locked and the test will move to review mode.</p><div class="modal-actions"><button class="btn btn-light" id="cancelSubmit">Continue test</button><button class="btn btn-submit" id="confirmSubmit">Submit now</button></div></div></div>
   <script src="script.js"></script>
