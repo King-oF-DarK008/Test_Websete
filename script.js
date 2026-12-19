@@ -17,7 +17,7 @@ const options=[...document.querySelectorAll('.option')];
 function render(){
  const q=state[current], page=current+1, [exam,date]=sources[current].split('|');
  $('questionNumber').textContent=page; $('examTag').textContent=exam; $('dateMeta').textContent=date; $('pageMeta').textContent=`PDF page ${page}`;
- img.src=`assets/q-${String(page).padStart(2,'0')}.jpg`; img.alt=`Question ${page} from uploaded PDF`;
+ img.src=`q-${String(page).padStart(2,'0')}.jpg`; img.alt=`Question ${page} from uploaded PDF`;
  const isNum=numericalPages.has(page); mcq.classList.toggle('hidden',isNum); numeric.classList.toggle('hidden',!isNum);
  $('numericAnswer').value=isNum&&q.answer!==null?q.answer:'';
  options.forEach(btn=>{btn.classList.toggle('selected',q.answer===btn.dataset.value);btn.disabled=q.locked||submitted;});
