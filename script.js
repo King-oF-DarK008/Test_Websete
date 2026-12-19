@@ -102,7 +102,7 @@ function showResults(){
             Correct: ${correct} |
             Incorrect: ${incorrect} |
             Unattempted: ${unattempted}
-        </span>;
+        </span>`;
  } else {
   $('scoreNotice').innerHTML='<strong>Score not available yet</strong><span>The uploaded PDF contains questions and options, but no answer key. Your attempt statistics and marked responses are shown below. Add a verified answer key in script.js to enable scoring.</span>';
  }
